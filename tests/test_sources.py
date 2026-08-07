@@ -151,6 +151,32 @@ class FetchFactsTest(unittest.TestCase):
         for key, value in result.facts.items():
             self.assertNotIn(str(value).lower(), {"", "none", "unknown", "n/a"}, key)
 
+    def test_itunes_request_is_cache_busted_from_now(self):
+        # itunes.apple.com sits behind an Akamai edge cache (~20h max-age)
+        # that ignores Cache-Control/Pragma no-cache request headers, so a
+        # plain lookup URL can silently serve a stale app_version. The fix
+        # appends a cache-busting query param derived from the frozen `now`
+        # passed into fetch_facts. Pin it here so a future refactor can't
+        # silently drop it and reintroduce the staleness bug.
+        captured_urls = []
+
+        def _capturing_opener(mapping):
+            inner = opener_for(mapping)
+
+            def _open(request, timeout=None):
+                captured_urls.append(request.full_url)
+                return inner(request, timeout=timeout)
+
+            return _open
+
+        fetch_facts(
+            make_cfg(), {}, NOW,
+            opener=_capturing_opener({"itunes.apple.com": ITUNES_OK, "api.github.com": GITHUB_OK}),
+        )
+        itunes_urls = [url for url in captured_urls if "itunes.apple.com" in url]
+        self.assertEqual(len(itunes_urls), 1)
+        self.assertIn(f"_cb={int(NOW.timestamp())}", itunes_urls[0])
+
 
 if __name__ == "__main__":
     unittest.main()

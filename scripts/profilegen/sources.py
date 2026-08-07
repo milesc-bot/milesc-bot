@@ -55,8 +55,14 @@ def _get_json(url: str, token: str | None, opener) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
-def _fetch_itunes(cfg: Config, opener) -> dict:
-    url = ITUNES_URL.format(app_id=cfg.app_id, country=cfg.country)
+def _fetch_itunes(cfg: Config, now: datetime, opener) -> dict:
+    # itunes.apple.com sits behind an Akamai edge cache with ~20h max-age and
+    # ignores Cache-Control/Pragma no-cache request headers. Without a
+    # cache-busting query parameter this can silently serve a stale version
+    # for up to ~20 hours, which would publish a non-live app_version. The
+    # buster is derived from `now` (not a fresh clock read) so the URL stays
+    # deterministic under test.
+    url = ITUNES_URL.format(app_id=cfg.app_id, country=cfg.country) + f"&_cb={int(now.timestamp())}"
     payload = _get_json(url, None, opener)
     if not payload.get("resultCount"):
         # An empty result is a lookup failure, not a blank app. Treating it as
@@ -82,7 +88,7 @@ def fetch_facts(
     warnings: list[str] = []
 
     for name, label, fetch in (
-        ("itunes", "iTunes", lambda: _fetch_itunes(cfg, opener)),
+        ("itunes", "iTunes", lambda: _fetch_itunes(cfg, now, opener)),
         ("github", "GitHub", lambda: _fetch_github(cfg, token, opener)),
     ):
         try:
