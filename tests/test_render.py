@@ -42,7 +42,10 @@ class RenderBlockTest(unittest.TestCase):
     def test_empty_label_renders_continuation_indent(self):
         cfg = make_cfg([Row("Open source", "forecast-os"), Row("", "market-recon")])
         lines = render_block(cfg, {}).split("\n")
-        self.assertTrue(lines[3].endswith(" " * 15 + "market-recon"))
+        # Build expected line: " BBB" left-justified to art_width (24),
+        # followed by exactly label_width (15) spaces, followed by value
+        expected = " BBB".ljust(24) + " " * 15 + "market-recon"
+        self.assertEqual(lines[3], expected)
 
     def test_blank_row_renders_empty_line(self):
         cfg = make_cfg([Row("A", "1"), Row("", ""), Row("B", "2")], art=())
