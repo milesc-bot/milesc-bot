@@ -1,0 +1,83 @@
+# Hand-curated profile content. This is the only file you edit by hand.
+#
+# Values may contain {placeholders} resolved from live facts at render time:
+#   {app_name} {app_company} {app_version} {app_release_date}
+#   {app_min_ios} {app_shipping} {uptime} {public_repos}
+#
+# A [[rows]] entry with no keys renders a blank spacer line.
+# A [[rows]] entry with only a value renders as a continuation (blank label).
+
+[profile]
+username = "milesc-bot"
+art_width = 24
+art_offset = 2
+label_width = 15
+max_width = 66
+swatch = "███ ███ ███ ███ ███ ███ ███ ███"
+art = """
+  ▄▄▄         ▄▄▄
+ █████       █████
+ █████▄▄▄▄▄▄▄█████
+ █████▀▀▀▀▀▀▀█████
+  ▀▀▀         ▀▀▀
+"""
+
+[app]
+id = 6752879800
+country = "us"
+
+[[rows]]
+label = "Building"
+value = "{app_name} — class discovery"
+
+[[rows]]
+label = "Company"
+value = "{app_company}"
+
+[[rows]]
+label = "Platform"
+value = "iOS {app_min_ios}+ · App Store"
+
+[[rows]]
+label = "Version"
+value = "{app_version} · {app_release_date}"
+
+[[rows]]
+label = "Shipping"
+value = "{app_shipping}"
+
+[[rows]]
+
+[[rows]]
+label = "Client"
+value = "SwiftUI · Swift"
+
+[[rows]]
+label = "Backend"
+value = "FastAPI · Postgres/PostGIS"
+
+[[rows]]
+label = "Infra"
+value = "Supabase · Railway"
+
+[[rows]]
+label = "Shell"
+value = "zsh · Claude Code"
+
+[[rows]]
+
+[[rows]]
+label = "Open source"
+value = "forecast-os"
+
+[[rows]]
+value = "market-recon"
+
+[[rows]]
+value = "revops-forecast"
+
+[[rows]]
+
+[[rows]]
+label = "Uptime"
+value = "{uptime}"
