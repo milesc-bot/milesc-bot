@@ -42,12 +42,18 @@ class SpliceTest(unittest.TestCase):
         self.assertEqual(once, twice)
 
     def test_raises_when_start_marker_missing(self):
-        with self.assertRaises(MarkerError):
+        with self.assertRaises(MarkerError) as ctx:
             splice(f"# Header\n{END}\n", "NEW")
+        self.assertIn("must contain", str(ctx.exception))
+        self.assertIn(START, str(ctx.exception))
+        self.assertNotIn("appears before", str(ctx.exception))
 
     def test_raises_when_end_marker_missing(self):
-        with self.assertRaises(MarkerError):
+        with self.assertRaises(MarkerError) as ctx:
             splice(f"# Header\n{START}\n", "NEW")
+        self.assertIn("must contain", str(ctx.exception))
+        self.assertIn(END, str(ctx.exception))
+        self.assertNotIn("appears before", str(ctx.exception))
 
     def test_raises_when_markers_are_out_of_order(self):
         with self.assertRaises(MarkerError) as ctx:
