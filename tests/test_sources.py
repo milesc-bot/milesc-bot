@@ -1,5 +1,7 @@
+import copy
 import json
 import unittest
+import urllib.error
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
@@ -131,6 +133,93 @@ class FetchFactsTest(unittest.TestCase):
         )
         self.assertEqual(result.facts["app_version"], "1.4.4")
         self.assertIn("iTunes", result.warnings[0])
+
+    def test_http_error_falls_back_to_cache(self):
+        # HTTPError <- URLError <- OSError. A 503 from Apple's edge is
+        # transient, not a defect in this repo: warn and keep the cache.
+        cached = {"itunes": ITUNES_OK["results"][0], "github": GITHUB_OK}
+        result = fetch_facts(
+            make_cfg(), cached, NOW,
+            opener=opener_for({
+                "itunes.apple.com": urllib.error.HTTPError(
+                    "https://itunes.apple.com/lookup", 503,
+                    "Service Unavailable", None, None,
+                ),
+                "api.github.com": GITHUB_OK,
+            }),
+        )
+        self.assertEqual(result.facts["app_version"], "1.4.4")
+        self.assertIn("iTunes", result.warnings[0])
+
+    def test_truncated_json_body_falls_back_to_cache(self):
+        # JSONDecodeError <- ValueError. A half-delivered body is a transport
+        # failure, so it must not be mistaken for a schema change.
+        cached = {"itunes": ITUNES_OK["results"][0], "github": GITHUB_OK}
+        result = fetch_facts(
+            make_cfg(), cached, NOW,
+            opener=opener_for({
+                "itunes.apple.com": json.JSONDecodeError(
+                    "Expecting value", '{"resultCount":', 15
+                ),
+                "api.github.com": GITHUB_OK,
+            }),
+        )
+        self.assertEqual(result.facts["app_version"], "1.4.4")
+        self.assertIn("iTunes", result.warnings[0])
+
+    def test_schema_drift_raises_instead_of_silently_using_the_cache(self):
+        # The regression this split exists for. Apple renaming or dropping a
+        # field used to surface as `warning: iTunes fetch failed, using
+        # cached value: 'trackName'` on stderr with exit 0 -- invisible on a
+        # green weekly cron, so the profile would keep asserting a stale
+        # version indefinitely. A cache IS present here; the point is that it
+        # must NOT be used.
+        drifted = copy.deepcopy(ITUNES_OK)
+        del drifted["results"][0]["trackName"]
+        cached = {"itunes": ITUNES_OK["results"][0], "github": GITHUB_OK}
+        with self.assertRaises(RuntimeError) as ctx:
+            fetch_facts(
+                make_cfg(), cached, NOW,
+                opener=opener_for({
+                    "itunes.apple.com": drifted,
+                    "api.github.com": GITHUB_OK,
+                }),
+            )
+        self.assertIn("schema changed", str(ctx.exception))
+        self.assertIn("trackName", str(ctx.exception))
+        self.assertIsInstance(ctx.exception.__cause__, KeyError)
+
+    def test_malformed_record_shape_raises_rather_than_warning(self):
+        # `results` holding something that is not a mapping is the same class
+        # of problem as a renamed key -- our parsing no longer matches the
+        # payload -- and surfaces as TypeError rather than KeyError.
+        malformed = {"resultCount": 1, "results": ["not a record"]}
+        cached = {"itunes": ITUNES_OK["results"][0], "github": GITHUB_OK}
+        with self.assertRaises(RuntimeError) as ctx:
+            fetch_facts(
+                make_cfg(), cached, NOW,
+                opener=opener_for({
+                    "itunes.apple.com": malformed,
+                    "api.github.com": GITHUB_OK,
+                }),
+            )
+        self.assertIn("schema changed", str(ctx.exception))
+        self.assertIsInstance(ctx.exception.__cause__, TypeError)
+
+    def test_github_schema_drift_also_raises(self):
+        # Same rule on the other source, so the split is not iTunes-specific.
+        cached = {"itunes": ITUNES_OK["results"][0], "github": GITHUB_OK}
+        drifted_github = {k: v for k, v in GITHUB_OK.items() if k != "public_repos"}
+        with self.assertRaises(RuntimeError) as ctx:
+            fetch_facts(
+                make_cfg(), cached, NOW,
+                opener=opener_for({
+                    "itunes.apple.com": ITUNES_OK,
+                    "api.github.com": drifted_github,
+                }),
+            )
+        self.assertIn("GitHub", str(ctx.exception))
+        self.assertIsInstance(ctx.exception.__cause__, KeyError)
 
     def test_raises_when_source_fails_and_no_cache_exists(self):
         with self.assertRaises(RuntimeError) as ctx:

@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Internal working notes, not part of the published profile.
+docs/
+.superpowers/

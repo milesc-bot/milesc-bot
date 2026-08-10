@@ -34,6 +34,24 @@ from profilegen.validate import validate_block
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 
 
+def _emit_warning(text: str) -> None:
+    """Print a warning to stderr, and annotate it when running under Actions.
+
+    A cache fallback leaves the run green, and nobody reads stderr on a green
+    weekly cron. Under GitHub Actions the same text is also emitted as a
+    `::warning::` workflow command (stdout, where the runner looks for
+    commands) so the fallback shows up in the workflow UI and run summary
+    instead of being buried in the log.
+    """
+    print(f"warning: {text}", file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS"):
+        # Workflow commands are newline-delimited, and this text can carry
+        # remote-controlled content (an HTTP reason phrase, say), so encode
+        # the characters that could otherwise terminate or forge a command.
+        encoded = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::warning::{encoded}", flush=True)
+
+
 def _parse_ts(value: str):
     """Same parsing profilegen.sources uses internally; duplicated here so
     the offline path never imports a private helper across the module
@@ -114,7 +132,7 @@ def main(argv=None, *, root=None, now=None, opener=urlopen) -> int:
             config, state, now, token=os.environ.get("GITHUB_TOKEN"), opener=opener
         )
         for warning in result.warnings:
-            print(f"warning: {warning}", file=sys.stderr)
+            _emit_warning(warning)
         facts = result.facts
         new_state = result.state
 

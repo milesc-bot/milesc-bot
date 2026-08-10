@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import urllib.error
 from dataclasses import dataclass
 from datetime import datetime
 from urllib.request import Request, urlopen
@@ -23,6 +24,36 @@ _ITUNES_KEYS = (
 _GITHUB_KEYS = ("created_at", "public_repos")
 
 TIMEOUT = 15
+
+# A fetch can fail two ways, and they deserve opposite treatment.
+#
+# Transient / legitimate-miss: the network is down, the API rate-limits or
+# 5xxs us, the body does not parse as JSON, or the lookup genuinely matched
+# nothing (the resultCount==0 guard below raises ValueError). None of these
+# mean our code is wrong, so we warn and keep publishing the committed cache.
+#
+# Structural: Apple or GitHub renamed a field, or our parsing is broken, so
+# `record[key]` blows up. Falling back to the cache here would keep asserting
+# a stale app version indefinitely behind a green weekly cron that nobody
+# reads the stderr of -- a false public claim. These must go red instead.
+# The README is never written on that path, so failing loudly costs only
+# visibility.
+#
+# Hierarchy note, since the except order below depends on it: HTTPError <-
+# URLError <- OSError, TimeoutError <- OSError, JSONDecodeError <- ValueError.
+# The transient tuple therefore collapses to (OSError, ValueError); members
+# are spelled out so a reader can see what is deliberately covered. Neither
+# tuple's members subclass the other's, so the two branches cannot poach each
+# other's exceptions.
+_TRANSIENT_ERRORS = (
+    urllib.error.HTTPError,
+    urllib.error.URLError,
+    TimeoutError,
+    OSError,
+    json.JSONDecodeError,
+    ValueError,
+)
+_STRUCTURAL_ERRORS = (KeyError, TypeError, AttributeError)
 
 
 @dataclass(frozen=True)
@@ -93,7 +124,19 @@ def fetch_facts(
     ):
         try:
             new_state[name] = fetch()
-        except Exception as exc:
+        except _STRUCTURAL_ERRORS as exc:
+            # Deliberately first. The tuples are disjoint so the order is not
+            # load-bearing today, but keeping the must-fail branch ahead of
+            # the broad OSError/ValueError branch means widening the latter
+            # can never silently turn a schema change back into a warning.
+            raise RuntimeError(
+                f"{label} response schema changed, or our parsing of it is "
+                f"broken: {type(exc).__name__}: {exc}. Refusing to fall back "
+                f"to the cached value -- that would republish a stale fact "
+                f"behind a green run. Fix the field list in "
+                f"profilegen/sources.py."
+            ) from exc
+        except _TRANSIENT_ERRORS as exc:
             if name not in new_state:
                 raise RuntimeError(
                     f"{label} fetch failed and no cached value exists: {exc}"

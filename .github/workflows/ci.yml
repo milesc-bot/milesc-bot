@@ -22,7 +22,8 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
 
+      # No GITHUB_TOKEN here on purpose: --offline makes no network calls, so
+      # threading a credential into this step would be unused, and this repo
+      # is public.
       - name: Verify README is up to date
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/neofetch.py --check --offline
