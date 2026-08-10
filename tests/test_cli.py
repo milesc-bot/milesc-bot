@@ -47,8 +47,16 @@ class CliTest(unittest.TestCase):
     def test_writes_block_and_state(self):
         self.assertEqual(self.run_main(), 0)
         self.assertIn("milesc-bot@github", self.readme())
-        self.assertIn("PonderFit — class discovery", self.readme())
         self.assertTrue((self.root / "state.json").exists())
+
+    def test_written_block_has_facts_substituted(self):
+        # Assert a fact reached the page, not a specific tagline: curated copy in
+        # profile.toml changes with positioning, but a live value must always
+        # replace its placeholder or the block would publish literal braces.
+        self.run_main()
+        readme = self.readme()
+        self.assertIn(ITUNES_OK["results"][0]["version"], readme)
+        self.assertNotIn("{", readme.split("```text")[1].split("```")[0])
 
     def test_preserves_surrounding_readme_text(self):
         self.run_main()

@@ -1,21 +1,18 @@
 <!--NEOFETCH:START-->
 ```text
                         milesc-bot@github
-                        ──────────────────────────────────────────
-  ▄▄▄         ▄▄▄       Building ..... PonderFit — class discovery
- █████       █████      Company ...... Ponder Fitness LLC
- █████▄▄▄▄▄▄▄█████      Platform ..... iOS 17+ · App Store
- █████▀▀▀▀▀▀▀█████      Version ...... 1.4.5 · 2026-08-07
-  ▀▀▀         ▀▀▀       Shipping ..... 8 months
-
-                        Client ....... SwiftUI · Swift
-                        Backend ...... FastAPI · Postgres/PostGIS
-                        Infra ........ Supabase · Railway
-                        Shell ........ zsh · Claude Code
-
-                        Open source .. forecast-os
+                        ─────────────────────────────────────────
+                 ▄▄▄    Focus ........ GTM + revenue forecasting
+             ▄▄▄ ███    Building ..... open-source forecast infra
+         ▄▄▄ ███ ███    Stack ........ Python · FastAPI · MCP
+     ▄▄▄ ███ ███ ███    Shell ........ zsh · Claude Code
+     ███ ███ ███ ███
+     ▀▀▀ ▀▀▀ ▀▀▀ ▀▀▀    Projects ..... forecast-os
                                        market-recon
                                        revops-forecast
+
+                        Passion ...... PonderFit — iOS
+                        Status ....... 1.4.5 · live on App Store
 
                         Uptime ....... 9 months
 
@@ -23,9 +20,10 @@
 ```
 <!--NEOFETCH:END-->
 
-**[PonderFit](https://apps.apple.com/us/app/ponderfit/id6752879800)** — fitness class discovery for iOS.
+**Open source — go-to-market and revenue forecasting infrastructure**
 
-**Open source** ·
-[forecast-os](https://github.com/milesc-bot/forecast-os) — calibrated GTM forecasting ·
-[market-recon](https://github.com/milesc-bot/market-recon) — auditable market sizing ·
-[revops-forecast](https://github.com/milesc-bot/revops-forecast) — CRM-agnostic pipeline forecasting
+- **[forecast-os](https://github.com/milesc-bot/forecast-os)** — calibrated, auditable forecasts across statistical, ML, and financial models, with a GTM layer, connectors, and MCP + REST servers.
+- **[market-recon](https://github.com/milesc-bot/market-recon)** — OSINT market-sizing middleware that researches public data and outputs auditable TAM/SAM/SOM analyses with full citation trails.
+- **[revops-forecast](https://github.com/milesc-bot/revops-forecast)** — CRM-agnostic revenue forecasting: normalized pipeline schema, multi-method forecast engine, animated RevOps dashboard.
+
+**Passion project** · **[PonderFit](https://apps.apple.com/us/app/ponderfit/id6752879800)** — fitness class discovery for iOS, live on the App Store.

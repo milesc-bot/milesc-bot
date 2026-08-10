@@ -1,19 +1,16 @@
                         milesc-bot@github
-                        ──────────────────────────────────────────
-  ▄▄▄         ▄▄▄       Building ..... PonderFit — class discovery
- █████       █████      Company ...... Ponder Fitness LLC
- █████▄▄▄▄▄▄▄█████      Platform ..... iOS 17+ · App Store
- █████▀▀▀▀▀▀▀█████      Version ...... 1.4.4 · 2026-07-24
-  ▀▀▀         ▀▀▀       Shipping ..... 8 months
-
-                        Client ....... SwiftUI · Swift
-                        Backend ...... FastAPI · Postgres/PostGIS
-                        Infra ........ Supabase · Railway
-                        Shell ........ zsh · Claude Code
-
-                        Open source .. forecast-os
+                        ─────────────────────────────────────────
+                 ▄▄▄    Focus ........ GTM + revenue forecasting
+             ▄▄▄ ███    Building ..... open-source forecast infra
+         ▄▄▄ ███ ███    Stack ........ Python · FastAPI · MCP
+     ▄▄▄ ███ ███ ███    Shell ........ zsh · Claude Code
+     ███ ███ ███ ███
+     ▀▀▀ ▀▀▀ ▀▀▀ ▀▀▀    Projects ..... forecast-os
                                        market-recon
                                        revops-forecast
+
+                        Passion ...... PonderFit — iOS
+                        Status ....... 1.4.4 · live on App Store
 
                         Uptime ....... 9 months
 
