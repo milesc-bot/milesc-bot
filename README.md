@@ -14,7 +14,7 @@
                         Passion ...... PonderFit — iOS
                         Status ....... 1.4.5 · live on App Store
 
-                        Uptime ....... 10 months
+                        Uptime ....... 11 months
 
                         ███ ███ ███ ███ ███ ███ ███ ███
 ```
